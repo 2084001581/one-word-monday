@@ -27,8 +27,12 @@ const WORD = "Dawnday";
 // text of 1 to 20 characters, not only white space. A single word also has
 // to contain no whitespace at all, per the judge's first criterion.
 function checkGate(word: string): void {
-  if (word.length < 1 || word.length > 20) {
-    throw new Error(`gate: word must be 1-20 characters, got ${word.length}`);
+  // Count code points, not UTF-16 code units: a word with characters
+  // outside the BMP (e.g. emoji) must not be over-counted against the
+  // 1–20 gate. For the ASCII entry this is identical to word.length.
+  const len = [...word].length;
+  if (len < 1 || len > 20) {
+    throw new Error(`gate: word must be 1-20 characters, got ${len}`);
   }
   if (word.trim().length === 0) {
     throw new Error("gate: word must not be only white space");
@@ -60,7 +64,7 @@ function main(): void {
     );
   }
 
-  console.log(`wrote ${outPath}: ${JSON.stringify(written)} (${WORD.length} chars)`);
+  console.log(`wrote ${outPath}: ${JSON.stringify(written)} (${[...WORD].length} chars)`);
 }
 
 main();
